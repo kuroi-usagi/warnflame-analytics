@@ -34,9 +34,9 @@ Wildfires cluster in space: neighbouring fires share terrain and weather. A rand
 
 ## Current results
 
-<img src="reports/figures/shap_summary.png" alt="SHAP summary of feature contributions" width="49%"> <img src="reports/figures/risk_weights.png" alt="Exported risk weights" width="49%">
+<img src="reports/figures/risk_weights.png" alt="Learned risk weights exported to WarnFlame: elevation 40%, distance to roads 39%, fire weather 15%, aspect 4%, slope 2%, vegetation 0%" width="80%">
 
-The latest exported weights (`models/risk_weights.json`) rank **elevation (40%)** and **distance to infrastructure (39%)** highest, followed by **fire weather / ERC (15%)**, aspect (4%) and slope (2%).
+The latest exported weights (`models/risk_weights.json`) rank **elevation (40%)** and **distance to roads (39%)** highest, followed by **fire weather / ERC (15%)**, aspect (4%) and slope (2%). WarnFlame's original hand-set weights put fuel first (35%) and slope second (30%).
 
 **Limitations:**
 - This run used *synthetic* negatives (median-imputed pseudo-absences), which makes fire vs. non-fire too easy to separate. The near-perfect spatial-CV ROC-AUC it produces ([chart](reports/figures/spatial_cv_scores.png)) is a smoke test of the pipeline, not a real performance estimate. Sampling real pseudo-absence locations is the next step.

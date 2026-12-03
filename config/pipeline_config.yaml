@@ -107,7 +107,7 @@ visualization:
   plots:
     dpi: 300
     format: 'png'
-    figsize: [10, 8]
+    figsize: [9, 4.5]
 
 output:
   model_dir: 'models'

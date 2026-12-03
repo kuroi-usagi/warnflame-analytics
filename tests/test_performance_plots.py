@@ -82,3 +82,20 @@ def test_performance_plotter_generate_all(tmp_path, sample_metrics):
 
     assert len(saved) >= 2
     assert all(path.is_file() for path in saved)
+
+
+def test_positive_class_shap_handles_list_and_3d_arrays():
+    import numpy as np
+    from src.visualization.shap_plots import _positive_class_shap
+
+    neg = np.zeros((4, 3))
+    pos = np.ones((4, 3))
+    assert _positive_class_shap([neg, pos]).shape == (4, 3)
+    assert (_positive_class_shap([neg, pos]) == 1).all()
+
+    stacked = np.stack([neg, pos], axis=2)  # (samples, features, classes)
+    out = _positive_class_shap(stacked)
+    assert out.shape == (4, 3)
+    assert (out == 1).all()
+
+    assert _positive_class_shap(pos).shape == (4, 3)

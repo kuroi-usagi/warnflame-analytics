@@ -73,21 +73,44 @@ def plot_spatial_cv_scores(
     return output_path
 
 
+FEATURE_LABELS = {
+    "vegetation_density": "Vegetation density",
+    "slope_degrees": "Slope",
+    "aspect_south_factor": "South-facing aspect",
+    "elevation_meters": "Elevation",
+    "infrastructure_distance_km": "Distance to roads",
+    "weather_erc_max": "Fire weather (ERC)",
+}
+
+
+def _style_barh(ax, labels: list[str], values: list[float], color: str, fmt: str) -> None:
+    """Horizontal bars, largest on top, value labels, no chart junk."""
+    ax.barh(labels, values, color=color, height=0.6)
+    vmax = max(values) if values else 1.0
+    ax.set_xlim(0, vmax * 1.18 if vmax > 0 else 1.0)
+    for idx, val in enumerate(values):
+        ax.text(val + vmax * 0.015, idx, format(val, fmt), va="center", fontsize=10)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.tick_params(axis="y", length=0, labelsize=11)
+    ax.grid(axis="x", alpha=0.25)
+    ax.set_axisbelow(True)
+
+
 def plot_risk_weights(
     weights: dict[str, float],
     output_path: Path,
     figsize: tuple[float, float],
 ) -> Path:
-    keys = list(weights.keys())
-    values = [weights[k] for k in keys]
+    ranked = sorted(weights.items(), key=lambda item: item[1])
+    labels = [FEATURE_LABELS.get(k, k) for k, _ in ranked]
+    values = [v for _, v in ranked]
 
     fig, ax = plt.subplots(figsize=figsize)
-    ax.barh(keys, values, color="#41ab5d")
-    ax.set_xlim(0, 1.0)
-    ax.set_xlabel("Normalized weight")
-    ax.set_title("Warnflame risk_weights.json")
-    for idx, val in enumerate(values):
-        ax.text(val + 0.01, idx, f"{val:.3f}", va="center", fontsize=9)
+    _style_barh(ax, labels, values, "#2c7fb8", ".0%")
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x:.0%}"))
+    ax.set_xlabel("Share of total risk weight")
+    ax.set_title("Learned risk weights exported to WarnFlame", loc="left", fontsize=13)
     fig.tight_layout()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output_path)
@@ -107,9 +130,9 @@ def plot_top_importances(
     values = [value for _, value in ranked][::-1]
 
     fig, ax = plt.subplots(figsize=figsize)
-    ax.barh(names, values, color="#756bb1")
-    ax.set_xlabel("Random Forest importance")
-    ax.set_title(f"Top {top_n} feature importances")
+    _style_barh(ax, names, values, "#2c7fb8", ".3f")
+    ax.set_xlabel("Random Forest importance (mean decrease in impurity)")
+    ax.set_title(f"Top {len(names)} model features", loc="left", fontsize=13)
     fig.tight_layout()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output_path)

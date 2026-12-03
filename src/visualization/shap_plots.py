@@ -40,6 +40,21 @@ def _plot_config(config_path: str) -> tuple[int, tuple[float, float], str, int]:
     return dpi, figsize, fmt, n_samples
 
 
+
+def _positive_class_shap(shap_values):
+    """Return a 2-D (samples x features) array of SHAP values for the fire class.
+
+    Older SHAP versions return one array per class (a list); newer versions return a
+    single 3-D array of shape (samples, features, classes). Passing the 3-D array to
+    ``summary_plot`` makes SHAP draw an interaction plot instead of a summary plot.
+    """
+    if isinstance(shap_values, list):
+        return shap_values[1] if len(shap_values) > 1 else shap_values[0]
+    arr = np.asarray(shap_values)
+    if arr.ndim == 3:
+        return arr[:, :, 1] if arr.shape[2] > 1 else arr[:, :, 0]
+    return arr
+
 def plot_shap_summary(
     model_path: Path,
     matrix_path: Path,
@@ -75,8 +90,7 @@ def plot_shap_summary(
     logger.info("Computing SHAP values for %s samples...", n)
     explainer = shap.TreeExplainer(model)
     shap_values = explainer.shap_values(X_imputed)
-    if isinstance(shap_values, list):
-        shap_values = shap_values[1] if len(shap_values) > 1 else shap_values[0]
+    shap_values = _positive_class_shap(shap_values)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     plt.figure(figsize=(10, 8))
